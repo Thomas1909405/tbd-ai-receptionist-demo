@@ -1,4 +1,5 @@
-/* TBD Core V0.1: reine Browser-Demo, regelbasiert, ohne Netzwerkzugriffe. */
+
+/* TBD Core FAQ100 Phase 1 (2026-12-03): reine Browser-Demo, regelbasiert, ohne Netzwerkzugriffe. */
 (() => {
   "use strict";
   const profiles = window.TBD_PROFILES || [];
@@ -163,6 +164,16 @@ const profileName = (item = profile) => profileLocale(item).name || item.name;
   }
   function detectMessageLanguage(raw) {
     const text = raw.toLowerCase();
+
+    // FAQ100: eindeutige mehrsprachige Check-in/out-Ausdrücke.
+    const checkLanguage = {
+      de: /\b(?:einchecken|auschecken)\b/u,
+      da: /\b(?:tjekke?\s+(?:ind|ud)|indtjekning|udtjekning)\b/u,
+      no: /\b(?:sjekke?\s+(?:inn|ut)|innsjekking|utsjekking)\b/u,
+      sv: /\b(?:checka\s+(?:in|ut)|incheckning|utcheckning)\b/u
+    };
+    const checkLanguages = Object.keys(checkLanguage).filter(lang => checkLanguage[lang].test(text));
+    if (checkLanguages.length === 1) return checkLanguages[0];
 
     const signals = {
         de: /\b(ich|möchte|möchten|wir|doch|nächte|bleiben|statt|können|kann|haben|dürfen|darf|meinen|meine|gibt|welche|wann|anreise|spätanreise|spät|möglich|einchecken|stellplatz|wohnmobil|übernachten)\b|[äüß]/g,      
@@ -718,11 +729,11 @@ const q = raw.toLocaleLowerCase(localeTag);
         sv: /sen.{0,40}ankomst|ankomma.{0,40}(sent|på kvällen|på natten)|ankomst.{0,40}(sent|kväll|natt)|utanför.{0,40}receptionens öppettider/
       },
       checkin: {
-        de: /check.?in|anreise|ankunft|check.?out|abreise/,
-        da: /check.?in|ankomst|ankommer|check.?out|afrejse/,
+        de: /check.?in|anreise|ankunft|check.?out|abreise|einchecken|auschecken/,
+        da: /check.?in|ankomst|ankommer|check.?out|afrejse|tjekke?\s+(?:ind|ud)|indtjekning|udtjekning/,
         en: /check.?in|arrival|arrive|check.?out|departure/,
-        no: /innsjekk|innsjekking|utsjekk|utsjekking|ankomst|avreise/,
-        sv: /incheckning|utcheckning|ankomst|avresa/
+        no: /innsjekk|innsjekking|utsjekk|utsjekking|ankomst|avreise|sjekke?\s+(?:inn|ut)/,
+        sv: /incheckning|utcheckning|ankomst|avresa|checka\s+(?:in|ut)/
       },
       dogs: {
         de: /hund|haustier/,
@@ -1051,3 +1062,7 @@ return addMessage(profileLocale(profile, responseLanguage).fallbackReply || fact
   resetConversation();
   setupOperatorLeadForm();
 })();
+
+
+
+
