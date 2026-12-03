@@ -20,6 +20,7 @@ jobs:
       - name: Copy FAQ development version
         run: |
           git fetch origin v1-faq-development
+          rm -rf faq-test
           mkdir -p faq-test
           git archive origin/v1-faq-development | tar -x -C faq-test
           rm -rf faq-test/.github
